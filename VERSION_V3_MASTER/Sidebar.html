@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Printer V4</title>
+    <!-- Font: Google Sans / Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-color: #1a73e8; /* Google Blue */
+        --bg-color: #ffffff;
+        --secondary-bg: #f8f9fa;
+        --text-color: #202124;
+        --border-color: #dadce0;
+        --hover-color: #f1f3f4;
+      }
+
+      body {
+        font-family: 'Roboto', sans-serif;
+        background-color: var(--secondary-bg);
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+        font-size: 14px;
+      }
+      
+      /* Standard Google Tabs */
+      .navbar {
+        display: flex;
+        background-color: #ffffff;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      
+      .nav-item {
+        flex: 1;
+        text-align: center;
+        padding: 12px 0;
+        cursor: pointer;
+        font-weight: 500;
+        color: #5f6368;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+      }
+      
+      .nav-item:hover {
+        background-color: var(--hover-color);
+        color: #202124;
+      }
+      
+      .nav-item.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+      }
+
+      /* Container */
+      .container {
+        padding: 16px;
+      }
+
+      /* Cards (Standard Material) */
+      .card {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+      }
+      
+      .card-header {
+        font-weight: 500;
+        font-size: 16px;
+        margin-bottom: 12px;
+        color: var(--text-color);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Buttons (Google Style) */
+      .btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 4px;
+        font-weight: 500;
+        cursor: pointer;
+        width: 100%;
+        font-size: 14px;
+        transition: background 0.2s;
+      }
+      
+      .btn-primary:hover {
+        background-color: #1765cc;
+        box-shadow: 0 1px 2px rgba(60,64,67,0.3);
+      }
+      
+      .btn-primary:disabled {
+        background-color: #dadce0;
+        color: #80868b;
+        cursor: default;
+        box-shadow: none;
+      }
+
+      /* Form Elements */
+      select, input[type="text"] {
+        width: 100%;
+        padding: 8px 0;
+        margin-bottom: 12px;
+        border: none;
+        border-bottom: 1px solid var(--border-color);
+        background: transparent;
+        font-family: 'Roboto', sans-serif;
+        font-size: 14px;
+        color: var(--text-color);
+        box-sizing: border-box; /* Fix width issues */
+      }
+      
+      select:focus, input[type="text"]:focus {
+        outline: none;
+        border-bottom: 2px solid var(--primary-color);
+        padding-bottom: 7px; /* Adjust for 2px border */
+      }
+      
+      label {
+        display: block;
+        font-size: 12px;
+        color: #5f6368;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+
+      /* Badges & text */
+      .badge-evo { 
+        font-size: 10px; background: #e8f0fe; color: var(--primary-color); 
+        padding: 2px 6px; border-radius: 4px; font-weight: 500; letter-spacing: 0.5px;
+      }
+      .text-hint { font-size: 12px; color: #5f6368; margin-bottom: 8px; font-style: italic; }
+      
+      .drop-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+      .drop-text { font-size: 12px; }
+      
+      /* Specific Buttons */
+      .btn-refresh { 
+        background: transparent; border: 1px solid #dadce0; color: #5f6368; 
+        width: 100%; padding: 4px; font-size: 11px; cursor: pointer; border-radius: 4px; margin-top: 8px;
+      }
+      .btn-refresh:hover { background: #f1f3f4; color: #202124; }
+      
+      .btn-success { 
+        background-color: #188038 !important; /* Google Green */
+        color: white !important; text-decoration: none !important; display: block; text-align: center;
+      }
+      .btn-success:hover { background-color: #137333 !important; box-shadow: 0 1px 2px rgba(60,64,67,0.3); }
+
+      /* Utilities */
+      .hidden { display: none !important; }
+      .tab-content { display: none; }
+      .tab-content.active { display: block; animation: fadeIn 0.3s; }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* Legacy / Specific Fixes */
+      .context-card { background: #e8f0fe; color: #1967d2; border: none; border-left: 4px solid #1967d2; }
+      .text-filename { font-weight: 500; font-size: 14px; margin-top: 4px; }
+      
+      .btn-link { 
+        background: none; border: none; color: var(--primary-color); 
+        cursor: pointer; font-size: 13px; font-weight: 500; text-decoration: none;
+        padding: 0; display: inline-block; margin-top: 8px;
+      }
+      
+      .status-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; color: #5f6368; }
+      .progress-track { background: #e0e0e0; height: 4px; border-radius: 2px; overflow: hidden; }
+      .progress-fill { background: var(--primary-color); height: 100%; transition: width 0.3s ease; }
+      
+      /* Mapping Chips */
+      .fields-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; margin-bottom: 16px; }
+      .pill {
+        background: #ffffff; border: 1px solid #dadce0; border-radius: 16px;
+        padding: 4px 12px; font-size: 12px; color: #3c4043; cursor: grab;
+        box-shadow: 0 1px 2px rgba(60,64,67,0.1);
+      }
+      .pill:hover { background: #f8f9fa; border-color: #bdc1c6; }
+      
+      /* Drag Zone */
+      .drop-zone {
+        border: 2px dashed #dadce0; border-radius: 8px; padding: 24px;
+        text-align: center; color: #80868b; transition: all 0.2s;
+        background: #f8f9fa;
+      }
+      .drop-zone.drag-over { border-color: var(--primary-color); background: #e8f0fe; color: var(--primary-color); }
+      
+      /* Logs */
+      .log-area { 
+        background: #202124; color: #fff; font-family: 'Consolas', monospace; 
+        padding: 12px; border-radius: 4px; height: 120px; overflow-y: auto; font-size: 11px;
+      }
+      .log-entry { border-bottom: 1px solid #3c4043; padding: 4px 0; }
+      
+      /* Dashboard Card */
+      .card-dashboard { background: var(--primary-color); color: white; border: none; }
+      .card-dashboard .card-header { color: white; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 8px; }
+      .stat-value { font-size: 28px; font-weight: 400; }
+      .stat-label { font-size: 11px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.5px; }
+
+      /* Danger Zone */
+      .card-danger { border-color: #fce8e6; background: #fff; }
+      .card-danger .card-header { color: #d93025; }
+      .btn-danger { 
+        background: #ffffff; color: #d93025; border: 1px solid #d93025; 
+        padding: 8px; border-radius: 4px; width: 100%; font-weight: 500; cursor: pointer;
+      }
+      .btn-danger:hover { background: #fce8e6; }
+      
+      /* Helpers */
+      .mt-10 { margin-top: 10px; }
+      .mt-15 { margin-top: 15px; }
+      .flex-1 { flex: 1; }
+      .text-bold { font-weight: bold; }
+      .preview-box { 
+        background: #f1f3f4; border: 1px solid #dadce0; height: 300px; 
+        display: flex; align-items: center; justify-content: center; 
+        color: #80868b; font-size: 12px; margin-top: 8px; border-radius: 4px;
+        overflow: hidden; /* For the iframe/embed */
+      }
+      
+      /* Mapping Status (Auto-Discovery) */
+      .mapping-status { padding: 10px; border-radius: 4px; font-size: 12px; margin-top: 8px; margin-bottom: 8px; line-height: 1.4; }
+      .success-box { background-color: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+      .warning-box { background-color: #fef7e0; color: #b06000; border: 1px solid #fce8b2; }
+      .error-box { background-color: #fce8e6; color: #c5221f; border: 1px solid #f1c2c0; }
+      .info-box { background-color: #e8f0fe; color: #1967d2; border: 1px solid #d2e3fc; }
+      code { background: rgba(0,0,0,0.05); padding: 2px 4px; border-radius: 3px; font-family: monospace; }
+      .ml-auto { margin-left: auto; }
+      .filter-row { display: flex; gap: 5px; margin-bottom: 8px; }
+      .flex-2 { flex: 2; }
+      .maps-box { background: #f1f3f4; padding: 10px; border-radius: 4px; margin-bottom: 12px; }
+      .maps-label { display: block; font-weight: 500; color: #1a73e8; margin-bottom: 4px; }
+      .maps-desc { font-size: 11px; color: #5f6368; line-height: 1.4; }
+      
+      /* V4: Freemium Styles */
+      .usage-bar { background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 0; }
+      .usage-fill { background: linear-gradient(90deg, #34a853, #1a73e8); height: 100%; transition: width 0.3s; }
+      .usage-fill.warning { background: linear-gradient(90deg, #fbbc04, #ea4335); }
+      .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+      .tier-free { background: #f1f3f4; color: #5f6368; }
+      .tier-solo { background: #e8f0fe; color: #1967d2; }
+      .tier-pro { background: #fef7e0; color: #b06000; }
+      .btn-upgrade { background: linear-gradient(135deg, #1a73e8, #8e24aa); color: white; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 500; cursor: pointer; font-size: 12px; }
+      .btn-upgrade:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+      .slides-card { background: linear-gradient(135deg, #fbbc04 0%, #ea4335 100%); color: white; border: none; }
+      .slides-card .card-header { color: white; }
+    </style>
+  </head>
+  <body>
+
+    <!-- NAVBAR TABS -->
+    <div class="navbar">
+      <div class="nav-item active" onclick="switchTab('home')">Accueil</div>
+      <div class="nav-item" onclick="switchTab('design')">Design</div>
+      <div class="nav-item" onclick="switchTab('settings')">Options</div>
+    </div>
+
+    <!-- TAB 1: HOME (Mapping & Launch) -->
+    <div id="tab-home" class="tab-content active container">
+      
+      <!-- Context Info -->
+      <div class="card context-card">
+        <label>Connecté à :</label>
+        <div id="fileName" class="text-filename">Chargement...</div>
+        <span id="contextBadge" class="tier-badge tier-free" style="margin-top:8px;">Mode: Sheets</span>
+      </div>
+
+      <!-- V4: Usage Quota (Freemium) -->
+      <div id="usageCard" class="card">
+        <div class="card-header">
+          📊 Votre Kit d'Essai
+          <span id="tierBadge" class="tier-badge tier-free ml-auto">GRATUIT</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#5f6368;">
+          <span><span id="usageCount">0</span> / <span id="usageTotal">700</span> lignes</span>
+          <span id="usagePercent">0%</span>
+        </div>
+        <div class="usage-bar">
+          <div id="usageFill" class="usage-fill" style="width:0%"></div>
+        </div>
+        <div id="upgradeSection" style="margin-top:12px;">
+          <button onclick="showUpgradeModal()" class="btn-upgrade" style="width:100%;">
+            ⭐ Passer en illimité – à partir de 24€/an
+          </button>
+        </div>
+      </div>
+
+      <!-- V4: Slides Mode - Spreadsheet Selector (hidden by default) -->
+      <div id="slidesSourceCard" class="card slides-card hidden">
+        <div class="card-header">🎓 Mode Certificats (Slides)</div>
+        <label style="color:white;">Source de données :</label>
+        <select id="spreadsheetSelect" aria-label="Sélectionner un Spreadsheet" style="color:#202124;">
+          <option>Chargement des Spreadsheets...</option>
+        </select>
+        <label style="color:white; margin-top:8px;">Feuille :</label>
+        <input type="text" id="sheetName" placeholder="Par défaut: Feuille active" style="color:#202124;">
+      </div>
+
+      <!-- Template Selection -->
+      <div class="card">
+        <div class="card-header">📄 Modèle Document</div>
+        <select id="templateSelect" aria-label="Sélectionner un modèle" onchange="checkMapping()">
+          <option>Chargement des modèles...</option>
+        </select>
+        
+        <!-- Evo #3: Auto-Discovery Status -->
+        <div id="mappingStatus" class="mapping-status hidden"></div>
+        
+        <!-- Evo #3: Preview Button/Panel -->
+        <label>Aperçu en direct</label>
+        <div class="preview-box" id="previewPlaceholder">
+          <span>L'aperçu apparaîtra ici...</span>
+        </div>
+        <button onclick="refreshPreview()" class="btn-link">🔄 Actualiser la vue</button>
+      </div>
+      
+      <!-- Status & Progress -->
+      <div id="statusArea" class="hidden mb-15">
+         <div class="status-row">
+            <span id="statusText">Préparation...</span>
+            <span id="statusPct"></span>
+         </div>
+         <div class="progress-track">
+            <div id="progressBarFill" class="progress-fill"></div>
+         </div>
+      </div>
+
+      <!-- Launch Button -->
+      <button id="btnStart" class="btn-primary" onclick="startProcess()">
+        <span>🚀 Lancer l'Impression</span>
+      </button>
+
+    </div>
+
+    <!-- TAB 2: DESIGN (Mapping Drag & Drop) -->
+    <div id="tab-design" class="tab-content container">
+      <div class="card">
+        <div class="card-header">
+          <span>📍 Mapping des Données</span>
+          <span class="badge-evo">Evo #4</span>
+        </div>
+        
+        <p class="text-hint">Glissez les champs disponibles dans votre modèle.</p>
+        
+        <label>Champs disponibles (Sheet)</label>
+        <div id="fieldsContainer" class="fields-container">
+           <span class="pill">Chargement...</span>
+        </div>
+
+        <label>Zone de Mapping (Virtuelle)</label>
+        <div class="drop-zone" id="dropZone">
+          <span class="drop-icon">📄</span>
+          <span class="drop-text">Glissez un champ ici pour l'insérer au curseur</span>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">📏 Format & Papier</div>
+        <select id="formatSelect" aria-label="Sélectionner un format">
+           <optgroup label="Enveloppes (ISO)">
+             <option value="DL">DL (110 x 220 mm)</option>
+             <option value="C4">C4 (229 x 324 mm)</option>
+             <option value="C5">C5 (162 x 229 mm)</option>
+             <option value="C6">C6 (114 x 162 mm)</option>
+           </optgroup>
+           <optgroup label="Enveloppes (US)">
+             <option value="US_10">#10 (4.125 x 9.5 in)</option>
+             <option value="US_Monarch">Monarch (3.875 x 7.5 in)</option>
+           </optgroup>
+           <optgroup label="Papier (ISO)">
+             <option value="A4">A4 (210 x 297 mm)</option>
+             <option value="A3">A3 (297 x 420 mm)</option>
+             <option value="A5">A5 (148 x 210 mm)</option>
+           </optgroup>
+           <optgroup label="Papier (US)">
+             <option value="US_Letter">Letter (8.5 x 11 in)</option>
+             <option value="US_Legal">Legal (8.5 x 14 in)</option>
+             <option value="US_Tabloid">Tabloid (11 x 17 in)</option>
+           </optgroup>
+           <optgroup label="Autres">
+             <option value="Labels">Planche d'Étiquettes (Avery Generic)</option>
+           </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 3: DASHBOARD & SETTINGS -->
+    <div id="tab-settings" class="tab-content container">
+      
+      <!-- DASHBOARD (Evo #2) -->
+      <div class="card card-dashboard">
+        <div class="card-header">📊 Tableau de Bord</div>
+        <div class="stats-row">
+           <div class="stat-item">
+              <div class="stat-value" id="statTotal">0</div>
+              <div class="stat-label">Documents Générés</div>
+           </div>
+           <div class="stat-item">
+              <div class="stat-value" id="statBatches">0</div>
+              <div class="stat-label">Lots Traités</div>
+           </div>
+        </div>
+        <div class="dashboard-footer">
+           Dernière exécution : <span id="statLast">Jamais</span>
+        </div>
+      </div>
+
+      <!-- LOGS (Evo #13) -->
+      <div class="card">
+        <div class="card-header">📜 Historique (Logs)</div>
+        <div id="logArea" class="log-area">
+           <div class="text-center mt-40">Chargement...</div>
+        </div>
+        <button onclick="loadDashboard()" class="btn-refresh">🔄 Actualiser</button>
+      </div>
+
+
+      <!-- FILTERS (Evo #1) -->
+      <div id="filterCard" class="card">
+        <div class="card-header">
+          <span>🔍 Filtrage Intelligent</span>
+          <label class="switch ml-auto">
+             <input type="checkbox" id="enableFilter" onchange="toggleFilter()">
+             <span class="slider round"></span>
+          </label>
+        </div>
+        
+        <div id="filterOptions" class="hidden">
+           <label>Imprimer seulement si :</label>
+           <div class="filter-row">
+              <select id="filterCol" class="flex-2" aria-label="Colonne de filtre"></select>
+              <select id="filterOp" class="flex-1" aria-label="Opérateur">
+                 <option value="==">Egal à</option>
+                 <option value="!=">Différent de</option>
+                 <option value="contains">Contient</option>
+                 <option value="!empty">Pas vide</option>
+              </select>
+           </div>
+           <input type="text" id="filterVal" placeholder="Valeur (ex: À faire)" aria-label="Valeur du filtre">
+           <p class="text-hint">Cochez la case en haut pour activer.</p>
+        </div>
+      </div>
+
+      <!-- ROW SELECTION (Evo #14) -->
+      <div class="card">
+        <div class="card-header">
+          <span>📋 Sélection de Lignes</span>
+          <label class="switch ml-auto">
+             <input type="checkbox" id="enableRowSelect" onchange="toggleRowSelect()">
+             <span class="slider round"></span>
+          </label>
+        </div>
+        
+        <div id="rowSelectOptions" class="hidden">
+           <label>Ligne de début (2 = première ligne de données)</label>
+           <input type="number" id="rowStart" min="2" value="2" placeholder="2" onchange="updateRowCount()" aria-label="Ligne de début">
+           
+           <label>Ligne de fin (vide = dernière ligne)</label>
+           <input type="number" id="rowEnd" min="2" placeholder="Dernière ligne" onchange="updateRowCount()" aria-label="Ligne de fin">
+           
+           <div class="mapping-status info-box mt-10">
+             <span id="rowCountInfo">Toutes les lignes seront traitées</span>
+           </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="card">
+        <div class="card-header">🛠️ Configuration V3</div>
+        
+        <!-- Maps Validation (Evo #6) -->
+        <div class="maps-box">
+           <label class="maps-label">
+             <input type="checkbox" id="checkMaps"> ✅ Valider adresses (Maps)
+           </label>
+           <div class="maps-desc">
+             Validez l'existence des adresses avant impression.
+             <br><i>Permet d'éviter les NPAI (N'habite Pas à l'Adresse Indiquée) et d'économiser des enveloppes.</i>
+           </div>
+        </div>
+
+        <label>
+          <input type="checkbox" checked> Marquer comme imprimé
+        </label>
+        
+        <label>
+          <input type="checkbox" id="checkEmail" onchange="toggleEmailOpt()"> Envoyer par Email
+        </label>
+        
+        <label class="mt-15">Nom du Fichier (Smart Naming)</label>
+        <input type="text" id="fileNamePattern" value="Enveloppes - {{Date}}" placeholder="Ex: Envoi {{Société}}">
+        
+        <label class="mt-15 text-bold">Format de Sortie (Evo #1)</label>
+        <select id="outputTypeSelect" aria-label="Format de sortie">
+            <option value="DOC">📝 Google Docs (Editable)</option>
+            <option value="PDF">📕 PDF (Prêt à imprimer)</option>
+        </select>
+        
+        <div id="emailSettings" class="card hidden" style="border-left: 4px solid #ea4335;">
+           <div class="card-header" style="color: #ea4335;">
+             📧 Configuration Email
+             <span id="emailQuotaBadge" class="tier-badge tier-free ml-auto">~500 restants</span>
+           </div>
+           
+           <!-- Email Column Selector -->
+           <label>Colonne Email (destinataire)</label>
+           <select id="emailColSelect" aria-label="Sélectionner la colonne email">
+             <option value="">-- Détection auto --</option>
+           </select>
+           
+           <!-- Subject -->
+           <label class="mt-10">Sujet de l'email</label>
+           <input type="text" id="emailSubject" value="Votre Document {{Nom}}" placeholder="Ex: Votre certificat {{Prenom}}" aria-label="Sujet de l'email">
+           
+           <!-- Body -->
+           <label class="mt-10">Corps du message <span style="font-size:10px; color:#5f6368;">(HTML supporté)</span></label>
+           <textarea id="emailBody" rows="4" style="width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px; font-family:inherit; font-size:13px; resize:vertical;" placeholder="Bonjour {{Prenom}},&#10;&#10;Veuillez trouver ci-joint votre document.&#10;&#10;Cordialement">Bonjour {{Nom}},
+
+Veuillez trouver ci-joint votre document.
+
+Cordialement</textarea>
+           
+           <!-- CC / BCC / Reply-To row -->
+           <div style="display:flex; gap:8px; margin-top:12px;">
+              <div class="flex-1">
+                 <label for="emailCC">CC</label>
+                 <input type="text" id="emailCC" placeholder="cc@..." aria-label="Copie Carbone (CC)">
+              </div>
+              <div class="flex-1">
+                 <label for="emailBCC">BCC</label>
+                 <input type="text" id="emailBCC" placeholder="bcc@..." aria-label="Copie Cachée (BCC)">
+              </div>
+           </div>
+           <label class="mt-10">Reply-To (réponses)</label>
+           <input type="text" id="emailReplyTo" placeholder="support@votreentreprise.com" aria-label="Adresse Reply-To">
+           
+           <!-- Send Mode Toggle -->
+           <div class="mt-15" style="background:#f8f9fa; padding:12px; border-radius:4px;">
+             <label style="margin-bottom:8px; display:block; font-weight:500;">Mode d'envoi</label>
+             <div style="display:flex; gap:16px;">
+               <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                 <input type="radio" name="emailMode" value="send" checked> 
+                 <span>📤 Envoyer directement</span>
+               </label>
+               <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                 <input type="radio" name="emailMode" value="drafts"> 
+                 <span>📝 Brouillons Gmail</span>
+               </label>
+             </div>
+           </div>
+           
+           <!-- Attach PDF Option -->
+           <label class="mt-15" style="display:flex; align-items:center; gap:8px;">
+             <input type="checkbox" id="emailAttachPdf" checked>
+             📎 Joindre le PDF généré
+           </label>
+           
+           <!-- Test Email Button -->
+           <button onclick="sendTestEmailClick()" class="btn-primary mt-15" style="background:#ea4335;">
+             📧 Envoyer un email test (à moi-même)
+           </button>
+           <div id="emailTestResult" class="mapping-status hidden mt-10"></div>
+        </div>
+        
+        <script>
+      function toggleFilter() {
+         const on = document.getElementById('enableFilter').checked;
+         document.getElementById('filterOptions').classList.toggle('hidden', !on);
+      }
+      
+      function toggleEmailOpt() {
+          const checked = document.getElementById('checkEmail').checked;
+          document.getElementById('emailSettings').classList.toggle('hidden', !checked);
+          
+          // Load email settings when first enabled
+          if (checked) {
+             loadEmailSettings();
+          }
+      }
+      
+      // V4.1: Load email settings (column dropdown + quota)
+      function loadEmailSettings() {
+         // 1. Populate email column dropdown from headers
+         const headers = AppData.headers || [];
+         const emailColSelect = document.getElementById('emailColSelect');
+         emailColSelect.innerHTML = '<option value="">-- Détection auto --</option>';
+         
+         headers.forEach(h => {
+            const opt = document.createElement('option');
+            opt.value = h;
+            opt.text = h;
+            emailColSelect.add(opt);
+         });
+         
+         // 2. Auto-detect email column
+         google.script.run.withSuccessHandler(result => {
+            if (result.detected) {
+               emailColSelect.value = result.detected;
+            }
+         }).getSheetEmailColumn();
+         
+         // 3. Load email quota
+         google.script.run.withSuccessHandler(quota => {
+            const badge = document.getElementById('emailQuotaBadge');
+            badge.innerText = `~${quota.remaining} restants`;
+            if (quota.isLow) {
+               badge.className = 'tier-badge tier-pro'; // Warning color
+            }
+         }).getEmailQuota();
+      }
+      
+      // V4.1: Send test email to current user
+      function sendTestEmailClick() {
+         const resultDiv = document.getElementById('emailTestResult');
+         resultDiv.classList.remove('hidden');
+         resultDiv.className = 'mapping-status info-box mt-10';
+         resultDiv.innerHTML = '📧 Envoi de l\'email test...';
+         
+         const config = {
+            subject: document.getElementById('emailSubject').value,
+            body: document.getElementById('emailBody').value,
+            cc: document.getElementById('emailCC').value,
+            bcc: document.getElementById('emailBCC').value,
+            replyTo: document.getElementById('emailReplyTo').value,
+            mode: document.querySelector('input[name="emailMode"]:checked').value,
+            attachPdf: document.getElementById('emailAttachPdf').checked
+         };
+         
+         google.script.run
+            .withSuccessHandler(result => {
+               if (result.success) {
+                  resultDiv.className = 'mapping-status success-box mt-10';
+                  resultDiv.innerHTML = '✅ ' + result.message;
+               } else {
+                  resultDiv.className = 'mapping-status error-box mt-10';
+                  resultDiv.innerHTML = '❌ ' + result.message;
+               }
+            })
+            .withFailureHandler(err => {
+               resultDiv.className = 'mapping-status error-box mt-10';
+               resultDiv.innerHTML = '❌ Erreur: ' + err.message;
+            })
+            .sendTestEmail(config);
+      }
+      
+      // Load Dashboard Data
+      function loadDashboard() {
+         google.script.run.withSuccessHandler(data => {
+            // Stats
+            document.getElementById('statTotal').innerText = data.stats.totalDocs || 0;
+            document.getElementById('statBatches').innerText = data.stats.totalBatches || 0;
+            const last = data.stats.lastRun ? new Date(data.stats.lastRun).toLocaleDateString() : 'Jamais';
+            document.getElementById('statLast').innerText = last;
+            
+            // Logs
+            const logHTML = data.logs.map(l => {
+               const d = new Date(l.timestamp);
+               const time = `${d.getHours()}:${d.getMinutes()}`;
+               return `<div class="log-entry">
+                  <b>${time}</b> [${l.action}] ${l.details}
+               </div>`;
+            }).join('');
+            document.getElementById('logArea').innerHTML = logHTML || '<div class="text-center">Aucun historique.</div>';
+         }).getDashboardData();
+      }
+       
+      // --- ROW SELECTION (Evo #14) ---
+      function toggleRowSelect() {
+         const on = document.getElementById('enableRowSelect').checked;
+         document.getElementById('rowSelectOptions').classList.toggle('hidden', !on);
+         updateRowCount();
+      }
+       
+      function updateRowCount() {
+         const start = parseInt(document.getElementById('rowStart').value) || 2;
+         const end = parseInt(document.getElementById('rowEnd').value) || 0;
+         const info = document.getElementById('rowCountInfo');
+         
+         if (end && end >= start) {
+            info.innerText = `🎯 ${end - start + 1} ligne(s) sélectionnée(s)`;
+         } else {
+            info.innerText = 'Toutes les lignes seront traitées';
+         }
+      }
+       
+      // --- PROFILE MANAGEMENT (Evo #15) ---
+      function saveProfile() {
+         const name = document.getElementById('newProfileName').value.trim();
+         if (!name) { alert('Veuillez entrer un nom de profil.'); return; }
+         
+         const config = gatherCurrentConfig();
+         google.script.run.withSuccessHandler(profiles => {
+            populateProfileDropdown(profiles);
+            AppData.profiles = profiles;
+            document.getElementById('newProfileName').value = '';
+            alert('Profil "' + name + '" sauvegardé !');
+         }).saveUserProfile(name, config);
+      }
+       
+      function loadProfile() {
+         const name = document.getElementById('profileSelect').value;
+         if (!name) { alert('Sélectionnez un profil à charger.'); return; }
+         
+         const profiles = AppData.profiles || {};
+         if (profiles[name]) {
+            applyConfig(profiles[name]);
+            alert('Profil "' + name + '" chargé !');
+         }
+      }
+       
+      function deleteProfile() {
+         const name = document.getElementById('profileSelect').value;
+         if (!name) { alert('Sélectionnez un profil à supprimer.'); return; }
+         if (!confirm(`Supprimer le profil "${name}" ?`)) return;
+         
+         google.script.run.withSuccessHandler(profiles => {
+            populateProfileDropdown(profiles);
+            AppData.profiles = profiles;
+            alert('Profil supprimé.');
+         }).deleteUserProfile(name);
+      }
+       
+      function gatherCurrentConfig() {
+         return {
+            templateId: document.getElementById('templateSelect').value,
+            format: document.getElementById('formatSelect').value,
+            outputType: document.getElementById('outputTypeSelect').value,
+            fileNamePattern: document.getElementById('fileNamePattern').value,
+            filterEnabled: document.getElementById('enableFilter').checked,
+            filterCol: document.getElementById('filterCol').value,
+            filterOp: document.getElementById('filterOp').value,
+            filterVal: document.getElementById('filterVal').value,
+            rowSelectEnabled: document.getElementById('enableRowSelect').checked,
+            rowStart: document.getElementById('rowStart').value,
+            rowEnd: document.getElementById('rowEnd').value,
+            validateAddress: document.getElementById('checkMaps').checked
+         };
+      }
+       
+      function applyConfig(c) {
+         if (c.templateId) document.getElementById('templateSelect').value = c.templateId;
+         if (c.format) document.getElementById('formatSelect').value = c.format;
+         if (c.outputType) document.getElementById('outputTypeSelect').value = c.outputType;
+         if (c.fileNamePattern) document.getElementById('fileNamePattern').value = c.fileNamePattern;
+         
+         document.getElementById('enableFilter').checked = !!c.filterEnabled;
+         toggleFilter();
+         if (c.filterCol) document.getElementById('filterCol').value = c.filterCol;
+         if (c.filterOp) document.getElementById('filterOp').value = c.filterOp;
+         if (c.filterVal) document.getElementById('filterVal').value = c.filterVal;
+         
+         document.getElementById('enableRowSelect').checked = !!c.rowSelectEnabled;
+         toggleRowSelect();
+         if (c.rowStart) document.getElementById('rowStart').value = c.rowStart;
+         if (c.rowEnd) document.getElementById('rowEnd').value = c.rowEnd;
+         
+         document.getElementById('checkMaps').checked = !!c.validateAddress;
+      }
+       
+      function populateProfileDropdown(profiles) {
+         const sel = document.getElementById('profileSelect');
+         sel.innerHTML = '<option value="">-- Aucun profil --</option>';
+         for (const name in profiles) {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.text = name;
+            sel.add(opt);
+         }
+      }
+       
+       // --- SCHEDULER (V4.2) ---
+       function toggleScheduler() {
+          const on = document.getElementById('enableScheduler').checked;
+          document.getElementById('schedulerOptions').classList.toggle('hidden', !on);
+          
+          // Load scheduled jobs when enabled
+          if (on) {
+             // Set default date to tomorrow
+             const tomorrow = new Date();
+             tomorrow.setDate(tomorrow.getDate() + 1);
+             document.getElementById('scheduleDate').value = tomorrow.toISOString().split('T')[0];
+             
+             // Load pending jobs
+             loadScheduledTasks();
+          }
+       }
+       
+       function scheduleTaskClick() {
+          const dateVal = document.getElementById('scheduleDate').value;
+          const timeVal = document.getElementById('scheduleTime').value;
+          const taskType = document.getElementById('scheduleType').value;
+          const resultDiv = document.getElementById('scheduleResult');
+          
+          // Validation
+          if (!dateVal || !timeVal) {
+             resultDiv.classList.remove('hidden');
+             resultDiv.className = 'mapping-status error-box mt-10';
+             resultDiv.innerHTML = '❌ Veuillez sélectionner une date et une heure.';
+             return;
+          }
+          
+          // Build ISO datetime
+          const scheduledDateTime = `${dateVal}T${timeVal}:00`;
+          const scheduledDate = new Date(scheduledDateTime);
+          
+          if (scheduledDate <= new Date()) {
+             resultDiv.classList.remove('hidden');
+             resultDiv.className = 'mapping-status error-box mt-10';
+             resultDiv.innerHTML = '❌ La date doit être dans le futur.';
+             return;
+          }
+          
+          // Show loading
+          resultDiv.classList.remove('hidden');
+          resultDiv.className = 'mapping-status info-box mt-10';
+          resultDiv.innerHTML = '⏳ Programmation en cours...';
+          
+          // Gather current config
+          const config = gatherCurrentConfig();
+          
+          // Add email config if type is EMAIL
+          if (taskType === 'EMAIL') {
+             config.emailConfig = {
+                subject: document.getElementById('emailSubject').value,
+                body: document.getElementById('emailBody').value,
+                emailCol: document.getElementById('emailColSelect').value,
+                cc: document.getElementById('emailCC').value,
+                bcc: document.getElementById('emailBCC').value,
+                replyTo: document.getElementById('emailReplyTo').value,
+                mode: document.querySelector('input[name="emailMode"]:checked')?.value || 'send',
+                attachPdf: document.getElementById('emailAttachPdf').checked
+             };
+          }
+          
+          google.script.run
+             .withSuccessHandler(result => {
+                if (result.success) {
+                   resultDiv.className = 'mapping-status success-box mt-10';
+                   resultDiv.innerHTML = '✅ ' + result.message;
+                   loadScheduledTasks(); // Refresh list
+                } else {
+                   resultDiv.className = 'mapping-status error-box mt-10';
+                   resultDiv.innerHTML = '❌ ' + result.message;
+                }
+             })
+             .withFailureHandler(err => {
+                resultDiv.className = 'mapping-status error-box mt-10';
+                resultDiv.innerHTML = '❌ Erreur: ' + err.message;
+             })
+             .scheduleTask(config, scheduledDateTime, taskType);
+       }
+       
+       function loadScheduledTasks() {
+          const listDiv = document.getElementById('scheduledJobsList');
+          listDiv.innerHTML = '<div style="color:#5f6368; font-size:12px; font-style:italic;">Chargement...</div>';
+          
+          google.script.run
+             .withSuccessHandler(result => {
+                if (!result.success || result.jobs.length === 0) {
+                   listDiv.innerHTML = '<div style="color:#5f6368; font-size:12px; font-style:italic;">Aucune tâche programmée.</div>';
+                   return;
+                }
+                
+                let html = '';
+                result.jobs.forEach(job => {
+                   const date = new Date(job.scheduledFor);
+                   const dateStr = date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                   const typeIcon = job.jobType === 'EMAIL' ? '📧' : (job.jobType === 'SLIDES' ? '🎓' : '📄');
+                   
+                   html += `
+                      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:#f8f9fa; border-radius:4px; margin-bottom:4px;">
+                         <div>
+                            <span style="font-weight:500;">${typeIcon} ${job.jobName}</span>
+                            <div style="font-size:11px; color:#5f6368;">${dateStr}</div>
+                         </div>
+                         <button onclick="cancelJobClick('${job.jobId}')" class="btn-danger" style="padding:4px 8px; font-size:11px;">
+                            Annuler
+                         </button>
+                      </div>
+                   `;
+                });
+                
+                listDiv.innerHTML = html;
+             })
+             .withFailureHandler(err => {
+                listDiv.innerHTML = '<div style="color:#d93025; font-size:12px;">Erreur: ' + err.message + '</div>';
+             })
+             .getScheduledTasks();
+       }
+       
+       function cancelJobClick(jobId) {
+          if (!confirm('Annuler cette tâche programmée ?')) return;
+          
+          google.script.run
+             .withSuccessHandler(result => {
+                if (result.success) {
+                   alert(result.message);
+                   loadScheduledTasks(); // Refresh list
+                } else {
+                   alert('Erreur: ' + result.message);
+                }
+             })
+             .withFailureHandler(err => {
+                alert('Erreur: ' + err.message);
+             })
+             .cancelSchedule(jobId);
+       }
+        </script>
+
+        <label class="mt-15">Clé API Google Maps (Validation)</label>
+        <input type="text" id="mapsApiKey" placeholder="Optionnel (Quotas illimités)" aria-label="Clé API Google Maps" onblur="saveMapsKey()">
+        <p class="text-hint">🔒 Sauvegardée de manière sécurisée côté serveur.</p>
+      </div>
+
+      <!-- PROFILES (Evo #15) -->
+      <div class="card">
+        <div class="card-header">💾 Profils de Configuration</div>
+        
+        <label>Charger un profil</label>
+        <div class="filter-row">
+          <select id="profileSelect" class="flex-2" aria-label="Sélectionner un profil">
+            <option value="">-- Aucun profil --</option>
+          </select>
+          <button onclick="loadProfile()" class="btn-refresh flex-1">📥 Charger</button>
+        </div>
+        
+        <label class="mt-15">Sauvegarder la config actuelle</label>
+        <div class="filter-row">
+          <input type="text" id="newProfileName" placeholder="Nom du profil" class="flex-2" aria-label="Nom du nouveau profil">
+          <button onclick="saveProfile()" class="btn-primary flex-1">💾</button>
+        </div>
+        
+        <button onclick="deleteProfile()" class="btn-danger mt-10">🗑️ Supprimer ce profil</button>
+      </div>
+
+      <!-- SCHEDULER (V4.2) -->
+      <div class="card" id="schedulerCard">
+        <div class="card-header">
+          <span>⏰ Programmer l'Envoi</span>
+          <label class="switch ml-auto">
+             <input type="checkbox" id="enableScheduler" onchange="toggleScheduler()">
+             <span class="slider round"></span>
+          </label>
+        </div>
+        
+        <div id="schedulerOptions" class="hidden">
+           <p class="text-hint" style="margin-bottom:12px;">
+             Programmez l'envoi de documents ou emails pour une date/heure précise.
+           </p>
+           
+           <div style="display:flex; gap:8px;">
+             <div class="flex-1">
+               <label for="scheduleDate">Date</label>
+               <input type="date" id="scheduleDate" style="width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px;">
+             </div>
+             <div class="flex-1">
+               <label for="scheduleTime">Heure</label>
+               <input type="time" id="scheduleTime" value="09:00" style="width:100%; padding:8px; border:1px solid #dadce0; border-radius:4px;">
+             </div>
+           </div>
+           
+           <label class="mt-15">Type de tâche</label>
+           <select id="scheduleType" aria-label="Type de tâche programmée">
+             <option value="DOCUMENT">📄 Génération de Documents</option>
+             <option value="EMAIL">📧 Envoi d'Emails</option>
+             <option value="SLIDES">🎓 Génération Slides/Certificats</option>
+           </select>
+           
+           <button onclick="scheduleTaskClick()" class="btn-primary mt-15" style="background: linear-gradient(135deg, #1a73e8, #8e24aa);">
+             📅 Programmer pour cette date
+           </button>
+           
+           <div id="scheduleResult" class="mapping-status hidden mt-10"></div>
+           
+           <!-- Pending Jobs List -->
+           <div class="mt-15" style="border-top:1px solid #dadce0; padding-top:12px;">
+             <label style="display:flex; justify-content:space-between; align-items:center;">
+               <span>📋 Tâches Programmées</span>
+               <button onclick="loadScheduledTasks()" class="btn-refresh" style="width:auto; padding:4px 8px;">🔄</button>
+             </label>
+             <div id="scheduledJobsList" style="margin-top:8px;">
+               <div style="color:#5f6368; font-size:12px; font-style:italic;">Chargement...</div>
+             </div>
+           </div>
+        </div>
+      </div>
+      
+      <div class="card card-danger">
+        <div class="card-header">Zone de Danger</div>
+        <button class="btn-danger">Réinitialiser les préférences</button>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * CLIENT SIDE LOGIC
+       */
+      let AppData = {};
+
+      window.onload = function() {
+        google.script.run.withSuccessHandler(initUI).getInitData();
+        loadMapsKey(); // Fix Sécurité: Charger la clé sauvegardée
+      };
+
+      function initUI(data) {
+        AppData = data;
+        document.getElementById('fileName').innerText = data.fileName || "Document Inconnu";
+        
+        // V4: Context Mode Badge
+        const contextBadge = document.getElementById('contextBadge');
+        if (data.context === 'SLIDES') {
+          contextBadge.innerText = 'Mode: Slides';
+          contextBadge.className = 'tier-badge tier-pro';
+          document.getElementById('slidesSourceCard').classList.remove('hidden');
+          
+          // Populate spreadsheets for Slides mode
+          if (data.spreadsheets && data.spreadsheets.length) {
+            const sSelect = document.getElementById('spreadsheetSelect');
+            sSelect.innerHTML = '';
+            data.spreadsheets.forEach(s => {
+              let opt = document.createElement('option');
+              opt.value = s.id; opt.text = s.name;
+              sSelect.add(opt);
+            });
+          }
+        } else if (data.context === 'DOCS') {
+          contextBadge.innerText = 'Mode: Docs';
+          contextBadge.className = 'tier-badge tier-solo';
+        } else {
+          contextBadge.innerText = 'Mode: Sheets';
+          contextBadge.className = 'tier-badge tier-free';
+        }
+        
+        // V4: Usage Quota Display
+        if (data.usage) {
+          updateUsageDisplay(data.usage);
+        }
+        
+        // Templates
+        const tSelect = document.getElementById('templateSelect');
+        tSelect.innerHTML = '';
+        if (data.templates && data.templates.length) {
+          data.templates.forEach(t => {
+             let opt = document.createElement('option');
+             opt.value = t.id; opt.text = t.name;
+             tSelect.add(opt);
+          });
+        } else {
+           tSelect.innerHTML = '<option>Aucun modèle récent trouvé</option>';
+        }
+
+        // Fields (Headers) for Drag & Drop
+        initFields(data.headers);
+        
+        // Profiles (Evo #15) - Populate dropdown
+        if (data.profiles) {
+           populateProfileDropdown(data.profiles);
+        }
+        
+        // Trigger Auto-Discovery for the first item (Wow Effect)
+        if (data.templates && data.templates.length > 0) {
+           setTimeout(checkMapping, 300);
+        }
+      }
+      
+      // V4: Usage Display Update
+      function updateUsageDisplay(usage) {
+        document.getElementById('usageCount').innerText = usage.linesUsed || 0;
+        document.getElementById('usageTotal').innerText = usage.linesTotal || 700;
+        document.getElementById('usagePercent').innerText = (usage.percentUsed || 0) + '%';
+        
+        const usageFill = document.getElementById('usageFill');
+        usageFill.style.width = (usage.percentUsed || 0) + '%';
+        
+        // Warning color if > 80%
+        if (usage.percentUsed > 80) {
+          usageFill.classList.add('warning');
+        }
+        
+        // Tier Badge
+        const tierBadge = document.getElementById('tierBadge');
+        if (usage.isPremium) {
+          tierBadge.innerText = usage.tier.toUpperCase();
+          tierBadge.className = 'tier-badge ' + (usage.tier === 'pro' ? 'tier-pro' : 'tier-solo');
+          document.getElementById('usageCard').querySelector('.card-header').innerHTML = '✨ Abonnement Actif <span id="tierBadge" class="tier-badge ' + (usage.tier === 'pro' ? 'tier-pro' : 'tier-solo') + ' ml-auto">' + usage.tier.toUpperCase() + '</span>';
+          document.getElementById('upgradeSection').classList.add('hidden');
+        }
+      }
+      
+      // V4: Show Upgrade Modal
+      function showUpgradeModal() {
+        google.script.run.withSuccessHandler(links => {
+          const url = links.solo_annual || 'https://buy.stripe.com';
+          window.open(url, '_blank');
+        }).getPaymentLinks();
+      }
+
+      // --- API KEY MANAGEMENT (Fix Sécurité) ---
+      function loadMapsKey() {
+         google.script.run.withSuccessHandler(key => {
+            document.getElementById('mapsApiKey').value = key || '';
+         }).getMapsApiKey();
+      }
+      
+      function saveMapsKey() {
+         const key = document.getElementById('mapsApiKey').value;
+         google.script.run.withSuccessHandler(() => {
+            console.log('API Key saved securely.');
+         }).saveMapsApiKey(key);
+      }
+      
+
+      function initFields(headers) {
+         const container = document.getElementById('fieldsContainer');
+         const filterSelect = document.getElementById('filterCol');
+         
+         container.innerHTML = '';
+         filterSelect.innerHTML = '';
+
+         if (headers && headers.length) {
+            headers.forEach(h => {
+               // 1. Chips
+               const tag = `{{${h}}}`;
+               let pill = document.createElement('span');
+               pill.className = 'pill';
+               pill.draggable = true;
+               pill.innerText = h;
+               
+               pill.ondragstart = (e) => { e.dataTransfer.setData("text/plain", tag); };
+               pill.onclick = () => { insertTag(tag); };
+               container.appendChild(pill);
+               
+               // 2. Filter Options (Evo #1)
+               let opt = document.createElement('option');
+               opt.value = h;
+               opt.text = h;
+               filterSelect.add(opt);
+            });
+         } else {
+            container.innerHTML = '<span style="font-size:11px; color:gray;">Aucun header détecté (Mode Docs ?)</span>';
+            filterSelect.innerHTML = '<option disabled>Aucune colonne</option>';
+         }
+      }
+
+      // Drag & Drop Zone Logic
+      const dropZone = document.getElementById('dropZone');
+      dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); };
+      dropZone.ondragleave = () => dropZone.classList.remove('drag-over');
+      dropZone.ondrop = (e) => {
+         e.preventDefault();
+         dropZone.classList.remove('drag-over');
+         const text = e.dataTransfer.getData("text/plain");
+         insertTag(text);
+      };
+      
+      // Common Insertion Logic
+      function insertTag(text) {
+         const dropZone = document.getElementById('dropZone'); // For visual feedback
+         const originalText = dropZone.innerHTML;
+         
+         // Visual loading state
+         dropZone.innerHTML = `<span style="color:var(--primary-color)">Insertion de <b>${text}</b>...</span>`;
+         
+         google.script.run
+           .withSuccessHandler(res => {
+              if (res.success) {
+                 // Success animation
+                 dropZone.innerHTML = `<span style="color:#188038">✅ Inséré !</span>`;
+                 setTimeout(() => dropZone.innerHTML = originalText, 1500);
+              } else {
+                 dropZone.innerHTML = `<span style="color:#d93025">❌ ${res.error}</span>`;
+                 setTimeout(() => dropZone.innerHTML = originalText, 3000);
+              }
+           })
+           .withFailureHandler(err => {
+              dropZone.innerHTML = `<span style="color:#d93025">❌ Erreur système</span>`;
+              console.error(err);
+           })
+           .insertVariableAtCursor(text);
+      }
+
+      // Tabs Logic
+      function switchTab(tabId) {
+        // Nav items
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        
+        // Find the button that matches this tabId
+        const buttons = document.querySelectorAll('.nav-item');
+        for(const btn of buttons) {
+           const attr = btn.getAttribute('onclick');
+           if(attr && attr.includes(`'${tabId}'`)) {
+              btn.classList.add('active');
+           }
+        }
+        
+        // Content
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        const tabContent = document.getElementById('tab-' + tabId);
+        if(tabContent) {
+           tabContent.classList.add('active');
+        }
+      }
+
+
+      // --- BATCH PROCESS LOGIC (Evo #12) ---
+      
+      let isProcessing = false;
+
+      function startProcess() {
+        if(isProcessing) return;
+        
+        const templateId = document.getElementById('templateSelect').value;
+        const format = document.getElementById('formatSelect').value;
+        
+        // Validation
+        if(!templateId || templateId.startsWith('Chargement')) {
+           alert("Veuillez sélectionner un modèle."); return;
+        }
+
+        // UI Reset
+        isProcessing = true;
+        document.getElementById('btnStart').disabled = true;
+        document.getElementById('statusArea').classList.remove('hidden');
+        updateStatus("Démarrage du traitement...", 0);
+        
+        // V4: Check for SLIDES mode
+        if (AppData.context === 'SLIDES') {
+           const slidesConfig = {
+              spreadsheetId: document.getElementById('spreadsheetSelect').value,
+              sheetName: document.getElementById('sheetName').value || null,
+              outputType: document.getElementById('outputTypeSelect').value,
+              fileNamePattern: document.getElementById('fileNamePattern').value
+           };
+           
+           runSlidesBatchLoop(slidesConfig);
+           return;
+        }
+        
+        // Config Object (Sheets/Docs mode)
+        const config = {
+           templateId: templateId,
+           format: format,
+           outputType: document.getElementById('outputTypeSelect').value,
+           fileNamePattern: document.getElementById('fileNamePattern').value,
+           
+           // Evo #1: Filters
+           filter: {
+              enabled: document.getElementById('enableFilter').checked,
+              col: document.getElementById('filterCol').value,
+              op: document.getElementById('filterOp').value,
+              val: document.getElementById('filterVal').value
+           },
+           
+           // Evo #6: Maps
+           validateAddress: document.getElementById('checkMaps').checked,
+           mapsApiKey: document.getElementById('mapsApiKey').value,
+           
+           // Evo #14: Row Selection
+           rowSelection: {
+              enabled: document.getElementById('enableRowSelect').checked,
+              start: document.getElementById('rowStart').value,
+              end: document.getElementById('rowEnd').value
+           },
+           
+           email: {
+              enabled: document.getElementById('checkEmail').checked,
+              // TODO: Gather subject/body if needed for server
+           }
+        };
+        
+        runBatchLoop(config, false);
+      }
+      
+      // V4: Slides Batch Runner
+      function runSlidesBatchLoop(config) {
+         google.script.run
+            .withSuccessHandler(result => {
+               if (result.status === 'COMPLETE') {
+                  updateStatus(`✅ Terminé ! ${result.processed}/${result.total} slides générés.`, 100);
+                  showSuccess(result.url);
+                  isProcessing = false;
+                  document.getElementById('btnStart').disabled = false;
+                  
+                  // V4: Refresh usage display
+                  google.script.run.withSuccessHandler(data => {
+                     if (data.usage) updateUsageDisplay(data.usage);
+                  }).getInitData();
+               } else if (result.status === 'QUOTA_EXCEEDED') {
+                  updateStatus("❌ " + result.message, 0);
+                  isProcessing = false;
+                  document.getElementById('btnStart').disabled = false;
+                  showUpgradeModal();
+               } else {
+                  updateStatus("❌ Erreur: " + (result.message || "Échec"), 0);
+                  isProcessing = false;
+                  document.getElementById('btnStart').disabled = false;
+               }
+            })
+            .withFailureHandler(err => {
+               updateStatus("❌ Erreur: " + err.message, 0);
+               isProcessing = false;
+               document.getElementById('btnStart').disabled = false;
+            })
+            .runSlidesBatch(config);
+      }
+      
+      function runBatchLoop(config, continueIfExists) {
+         google.script.run
+            .withSuccessHandler(result => {
+               if (result.status === 'COMPLETE') {
+                  updateStatus(`✅ Terminé ! ${result.processed}/${result.total} traités.`, 100);
+                  showSuccess(result.url);
+                  isProcessing = false;
+                  document.getElementById('btnStart').disabled = false;
+               } else {
+                  // PARTIAL
+                  const pct = Math.round((result.processed / result.total) * 100);
+                  updateStatus(`Traitement en cours : ${result.processed}/${result.total}`, pct);
+                  
+                  // Continue loop
+                  runBatchLoop(config, true);
+               }
+            })
+            .withFailureHandler(err => {
+               updateStatus("❌ Erreur: " + err.message, 0);
+               isProcessing = false;
+               document.getElementById('btnStart').disabled = false;
+               
+               // Show Resume button
+               if(confirm("Une erreur est survenue. Voulez-vous reprendre là où ça s'est arrêté ?")) {
+                  runBatchLoop(config, true);
+               }
+            })
+            .runBatch(config, continueIfExists);
+      }
+      
+      function updateStatus(msg, percent) {
+         document.getElementById('statusText').innerText = msg;
+         document.getElementById('progressBarFill').style.width = percent + '%';
+      }
+      
+      function showSuccess(url) {
+         // UI Update
+         const statusArea = document.getElementById('statusArea');
+         
+         const div = document.createElement('div');
+         div.className = 'card mt-15';
+         div.style.borderLeft = '4px solid #188038'; // Google Green
+         div.innerHTML = `
+            <div style="font-weight:bold; color:#188038; margin-bottom:5px;">🎉 Impression terminée !</div>
+            <div style="font-size:12px; margin-bottom:10px;">Votre document a été généré avec succès.</div>
+            <a href="${url}" target="_blank" class="btn-primary btn-success">📂 Ouvrir le Document</a>
+         `;
+         statusArea.appendChild(div);
+         
+         // Auto-Redirect (Try to open in new tab)
+         window.open(url, '_blank');
+      }
+      
+      function refreshPreview() {
+         const templateId = document.getElementById('templateSelect').value;
+         const ph = document.getElementById('previewPlaceholder');
+         
+         if(!templateId || templateId.startsWith('Chargement')) {
+            ph.innerHTML = 'Veuillez sélectionner un modèle.'; return;
+         }
+
+         // Spinner
+         ph.innerHTML = `
+            <div style="text-align:center">
+               <div class="preview-spinner" style="border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; margin: auto;"></div>
+               <div style="margin-top:8px">Génération de l'aperçu PDF...</div>
+            </div>
+         `;
+         
+         google.script.run.withSuccessHandler(res => {
+            if (res.success) {
+               // Embed PDF using Base64
+               // Note: #toolbar=0 to hide download buttons for cleaner look
+               ph.innerHTML = `<embed src="data:application/pdf;base64,${res.pdfData}#toolbar=0&navpanes=0&scrollbar=0" width="100%" height="100%" type="application/pdf" />`;
+            } else {
+               ph.innerHTML = `<div style="color:#d93025; padding:10px; text-align:center;">❌ ${res.error}</div>`;
+            }
+         }).generatePreview(templateId);
+      }
+      
+      // --- AUTO DISCOVERY LOGIC ---
+      function checkMapping() {
+         const templateId = document.getElementById('templateSelect').value;
+         const statusDiv = document.getElementById('mappingStatus');
+         
+         if(!templateId || templateId.startsWith('Chargement') || templateId.startsWith('Aucun')) {
+            statusDiv.classList.add('hidden'); return;
+         }
+
+         statusDiv.classList.remove('hidden');
+         statusDiv.innerHTML = 'Scan du modèle en cours...';
+         statusDiv.className = 'mapping-status info-box';
+
+         google.script.run.withSuccessHandler(res => {
+            if(!res.success) {
+               statusDiv.innerHTML = '❌ Erreur analyse: ' + res.error;
+               statusDiv.className = 'mapping-status error-box';
+               return;
+            }
+
+            const docVars = res.variables;
+            if(docVars.length === 0) {
+               statusDiv.innerHTML = '⚠️ Aucune balise {{...}} trouvée dans ce doc.';
+               statusDiv.className = 'mapping-status warning-box';
+               return;
+            }
+
+            // COMPARE with AppData.headers
+            const headers = AppData.headers || [];
+            // Create a map for case-insensitive check but keep original for display if needed
+            const lowerHeaders = headers.map(h => h.toLowerCase().trim());
+            
+            let found = 0;
+            let missing = [];
+
+            docVars.forEach(v => {
+               // Check exact or case-insensitive match
+               if(headers.includes(v) || lowerHeaders.includes(v.toLowerCase().trim())) {
+                  found++;
+               } else {
+                  missing.push(v);
+               }
+            });
+
+            if(missing.length === 0) {
+               // PERFECT MATCH
+               statusDiv.innerHTML = `✅ <b>Parfait !</b> ${found} champ(s) détectés et reliés automatiquement.`;
+               statusDiv.className = 'mapping-status success-box';
+            } else {
+               // PARTIAL MATCH
+               const missingList = missing.map(m => `<code>{{${m}}}</code>`).join(', ');
+               statusDiv.innerHTML = `⚠️ <b>Attention :</b> ${found}/${docVars.length} champs reliés.<br>Manquant(s) dans le Sheet : ${missingList}`;
+               statusDiv.className = 'mapping-status warning-box';
+            }
+
+         }).getTemplateVariables(templateId);
+      }
+    </script>
+    <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+  </body>
+</html>

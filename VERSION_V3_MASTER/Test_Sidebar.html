@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Printer V3 (TEST)</title>
+    <!-- Evo #1: Fonts Modernes -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --bg-color: #f3f4f6;
+        --glass-bg: rgba(255, 255, 255, 0.7);
+        --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+        --glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --text-main: #1f2937;
+        --text-muted: #6b7280;
+      }
+
+      /* Dark Mode Auto Support (Evo #1) */
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg-color: #111827;
+          --glass-bg: rgba(31, 41, 55, 0.7);
+          --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+          --text-main: #f9fafb;
+          --text-muted: #9ca3af;
+        }
+      }
+
+      body {
+        font-family: 'Outfit', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+      }
+
+      /* Attributes for .navbar and .card modified below */
+
+      /* Navbar Glassmorphism */
+      .navbar {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px 10px;
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-bottom: var(--glass-border);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+
+      .nav-item {
+        padding: 8px 16px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--text-muted);
+        transition: all 0.2s ease;
+      }
+
+      .nav-item.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      }
+
+      .nav-item:hover:not(.active) {
+        background: rgba(128, 128, 128, 0.1);
+      }
+
+      /* Main Container */
+      .container {
+        padding: 20px;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* Cards (Glass Style) */
+      .card {
+        background: var(--glass-bg);
+        border: var(--glass-border);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: var(--glass-shadow);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+      }
+
+      .card-header {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--primary);
+      }
+
+      /* Form Elements */
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        margin-top: 12px;
+      }
+
+      select, input[type="text"], input[type="number"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(128, 128, 128, 0.2);
+        background: rgba(255, 255, 255, 0.5);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 13px;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+      }
+
+      select:focus, input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+      }
+
+      /* Drag & Drop Area (Evo #4) */
+      .drop-zone {
+        border: 2px dashed rgba(128, 128, 128, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.2);
+        margin-top: 10px;
+        transition: all 0.2s;
+        min-height: 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .drop-zone:hover, .drop-zone.drag-over {
+        border-color: var(--primary);
+        background: rgba(79, 70, 229, 0.05);
+      }
+      
+      .pill {
+        display: inline-block;
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 3px;
+        cursor: grab;
+        border: 1px solid transparent;
+      }
+      .pill:active { cursor: grabbing; }
+
+      /* Action Button */
+      .btn-primary {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+        transition: transform 0.1s, box-shadow 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5);
+      }
+      
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+      
+      /* Preview Panel (Evo #3) */
+      .preview-box {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #9ca3af;
+        margin-top: 10px;
+      }
+      
+      .hidden { display: none; }
+      .tab-content { display: none; animation: fadeIn 0.3s ease; }
+      .tab-content.active { display: block; }
+      
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+      /* NEW CLASSES FROM INLINE STYLES REFAC */
+      .context-card { padding: 15px; border-left: 4px solid var(--primary); }
+      .text-filename { font-weight: bold; font-size: 14px; }
+      
+      .btn-link { margin-top: 10px; background: none; border: none; color: var(--primary); font-size: 12px; cursor: pointer; font-weight: 600; }
+      
+      .status-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-weight: 600; }
+      .progress-track { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+      .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.3s; }
+      
+      .badge-evo { font-size: 10px; background: #eff6ff; color: #1d4ed8; padding: 2px 6px; border-radius: 4px; }
+      .text-hint { font-size: 12px; color: var(--text-muted); }
+      
+      .fields-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; }
+      .drop-icon { font-size: 24px; opacity: 0.3; }
+      .drop-text { font-size: 12px; color: var(--text-muted); }
+      
+      .card-dashboard { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+      .card-dashboard .card-header { color: white; border-bottom: 1px solid rgba(255,255,255,0.2); }
+      .stats-row { display: flex; text-align: center; padding: 10px 0; }
+      .stat-item { flex: 1; }
+      .stat-item:first-child { border-right: 1px solid rgba(255,255,255,0.2); }
+      .stat-value { font-size: 24px; font-weight: bold; }
+      .stat-label { font-size: 10px; opacity: 0.8; }
+      .dashboard-footer { padding-top: 10px; font-size: 10px; text-align: center; opacity: 0.8; }
+      
+      .log-area { height: 100px; overflow-y: auto; font-size: 10px; color: #555; background: #f9fafb; padding: 5px; border-radius: 4px; }
+      .btn-refresh { margin-top: 5px; width: 100%; font-size: 10px; padding: 2px; }
+      
+      .email-settings { margin-left: 20px; border-left: 2px solid #e5e7eb; padding-left: 10px; }
+      .email-row { display: flex; gap: 5px; }
+      
+      .card-danger { background: #fff1f2; border-color: #fecdd3; }
+      .card-danger .card-header { color: #be123c; }
+      .btn-danger { background: white; border: 1px solid #fda4af; color: #be123c; padding: 8px; width: 100%; border-radius: 6px; cursor: pointer; }
+      
+      /* Animation Spinner (re-added if lost) */
+      @keyframes spin { to { transform: rotate(360deg); } }
+      
+      /* Utilities */
+      .flex-1 { flex: 1; }
+      .mt-15 { margin-top: 15px; }
+      .mb-15 { margin-bottom: 15px; }
+      .mt-10 { margin-top: 10px; }
+      .mt-40 { margin-top: 40px; }
+      .text-center { text-align: center; }
+      
+      /* JS Generated Elements */
+      .log-entry { border-bottom: 1px solid #eee; padding: 2px 0; }
+      .btn-success { text-decoration: none !important; background: #059669 !important; }
+      .preview-spinner { width: 20px; height: 20px; border: 2px solid gray; border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; }
+      .preview-content { transform: scale(0.5); border: 1px solid #ccc; width: 220px; height: 110px; padding: 10px; background: white; font-size: 10px; }
+    </style>
+  </head>
+  <body>
+
+    <!-- NAVBAR TABS -->
+    <div class="navbar">
+      <div class="nav-item active" onclick="switchTab('home')">🏠 Accueil</div>
+      <div class="nav-item" onclick="switchTab('design')">🎨 Design</div>
+      <div class="nav-item" onclick="switchTab('settings')">⚙️ Options</div>
+    </div>
+
+    <!-- TAB 1: HOME (Mapping & Launch) -->
+    <div id="tab-home" class="tab-content active container">
+      
+      <!-- Context Info -->
+      <div class="card context-card">
+        <label>Connecté à :</label>
+        <div id="fileName" class="text-filename">Chargement...</div>
+      </div>
+
+      <!-- Template Selection -->
+      <div class="card">
+        <div class="card-header">📄 Modèle Document</div>
+        <select id="templateSelect" aria-label="Sélectionner un modèle">
+          <option>Chargement des modèles...</option>
+        </select>
+        
+        <!-- Evo #3: Preview Button/Panel -->
+        <label>Aperçu en direct</label>
+        <div class="preview-box" id="previewPlaceholder">
+          <span>L'aperçu apparaîtra ici...</span>
+        </div>
+        <button onclick="refreshPreview()" class="btn-link">🔄 Actualiser la vue</button>
+      </div>
+      
+      <!-- Status & Progress -->
+      <div id="statusArea" class="hidden mb-15">
+         <div class="status-row">
+            <span id="statusText">Préparation...</span>
+            <span id="statusPct"></span>
+         </div>
+         <div class="progress-track">
+            <div id="progressBarFill" class="progress-fill"></div>
+         </div>
+      </div>
+
+      <!-- Launch Button -->
+      <button id="btnStart" class="btn-primary" onclick="startProcess()">
+        <span>🚀 Lancer l'Impression</span>
+      </button>
+
+    </div>
+
+    <!-- TAB 2: DESIGN (Mapping Drag & Drop) -->
+    <div id="tab-design" class="tab-content container">
+      <div class="card">
+        <div class="card-header">
+          <span>📍 Mapping des Données</span>
+          <span class="badge-evo">Evo #4</span>
+        </div>
+        
+        <p class="text-hint">Glissez les champs disponibles dans votre modèle.</p>
+        
+        <label>Champs disponibles (Sheet)</label>
+        <div id="fieldsContainer" class="fields-container">
+           <span class="pill">Chargement...</span>
+        </div>
+
+        <label>Zone de Mapping (Virtuelle)</label>
+        <div class="drop-zone" id="dropZone">
+          <span class="drop-icon">📄</span>
+          <span class="drop-text">Glissez un champ ici pour l'insérer au curseur</span>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="card-header">📏 Format & Papier</div>
+        <select id="formatSelect" aria-label="Sélectionner un format">
+           <optgroup label="Enveloppes (ISO)">
+             <option value="DL">DL (110 x 220 mm)</option>
+             <option value="C4">C4 (229 x 324 mm)</option>
+             <option value="C5">C5 (162 x 229 mm)</option>
+             <option value="C6">C6 (114 x 162 mm)</option>
+           </optgroup>
+           <optgroup label="Enveloppes (US)">
+             <option value="US_10">#10 (4.125 x 9.5 in)</option>
+             <option value="US_Monarch">Monarch (3.875 x 7.5 in)</option>
+           </optgroup>
+           <optgroup label="Papier (ISO)">
+             <option value="A4">A4 (210 x 297 mm)</option>
+             <option value="A3">A3 (297 x 420 mm)</option>
+             <option value="A5">A5 (148 x 210 mm)</option>
+           </optgroup>
+           <optgroup label="Papier (US)">
+             <option value="US_Letter">Letter (8.5 x 11 in)</option>
+             <option value="US_Legal">Legal (8.5 x 14 in)</option>
+             <option value="US_Tabloid">Tabloid (11 x 17 in)</option>
+           </optgroup>
+           <optgroup label="Autres">
+             <option value="Labels">Planche d'Étiquettes (Avery Generic)</option>
+           </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 3: DASHBOARD & SETTINGS -->
+    <div id="tab-settings" class="tab-content container">
+      
+      <!-- DASHBOARD (Evo #2) -->
+      <div class="card card-dashboard">
+        <div class="card-header">📊 Tableau de Bord</div>
+        <div class="stats-row">
+           <div class="stat-item">
+              <div class="stat-value" id="statTotal">0</div>
+              <div class="stat-label">Documents Générés</div>
+           </div>
+           <div class="stat-item">
+              <div class="stat-value" id="statBatches">0</div>
+              <div class="stat-label">Lots Traités</div>
+           </div>
+        </div>
+        <div class="dashboard-footer">
+           Dernière exécution : <span id="statLast">Jamais</span>
+        </div>
+      </div>
+
+      <!-- LOGS (Evo #13) -->
+      <div class="card">
+        <div class="card-header">📜 Historique (Logs)</div>
+        <div id="logArea" class="log-area">
+           <div class="text-center mt-40">Chargement...</div>
+        </div>
+        <button onclick="loadDashboard()" class="btn-refresh">🔄 Actualiser</button>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="card">
+        <div class="card-header">🛠️ Configuration V3</div>
+        
+        <label>
+          <input type="checkbox" checked> Marquer comme imprimé
+        </label>
+        
+        <label>
+          <input type="checkbox" id="checkEmail" onchange="toggleEmailOpt()"> Envoyer par Email
+        </label>
+        
+        <div id="emailSettings" class="email-settings hidden">
+           <label for="emailSubject">Sujet</label>
+           <input type="text" id="emailSubject" value="Votre Document {{Nom}}" aria-label="Sujet de l'email">
+           
+           <label for="emailBody">Corps (HTML supporté)</label>
+           <input type="text" id="emailBody" value="Bonjour {{Nom}}, voici votre doc." aria-label="Corps de l'email">
+           
+           <div class="email-row">
+              <div class="flex-1">
+                 <label for="emailCC">CC</label><input type="text" id="emailCC" placeholder="manager@..." aria-label="Copie Carbone (CC)">
+              </div>
+              <div class="flex-1">
+                 <label for="emailBCC">BCC</label><input type="text" id="emailBCC" placeholder="archive@..." aria-label="Copie Cachée (BCC)">
+              </div>
+           </div>
+        </div>
+        
+        <script>
+      function toggleEmailOpt() {
+          const checked = document.getElementById('checkEmail').checked;
+          document.getElementById('emailSettings').classList.toggle('hidden', !checked);
+      }
+      
+      // Load Dashboard Data
+      function loadDashboard() {
+         google.script.run.withSuccessHandler(data => {
+            // Stats
+            document.getElementById('statTotal').innerText = data.stats.totalDocs || 0;
+            document.getElementById('statBatches').innerText = data.stats.totalBatches || 0;
+            const last = data.stats.lastRun ? new Date(data.stats.lastRun).toLocaleDateString() : 'Jamais';
+            document.getElementById('statLast').innerText = last;
+            
+            // Logs
+            const logHTML = data.logs.map(l => {
+               const d = new Date(l.timestamp);
+               const time = `${d.getHours()}:${d.getMinutes()}`;
+               return `<div class="log-entry">
+                  <b>${time}</b> [${l.action}] ${l.details}
+               </div>`;
+            }).join('');
+            document.getElementById('logArea').innerHTML = logHTML || '<div class="text-center">Aucun historique.</div>';
+         }).getDashboardData();
+      }
+        </script>
+
+        <label class="mt-15">Clé API Google Maps (Validation)</label>
+        <input type="text" placeholder="Pour validation d'adresses (Optionnel)" aria-label="Clé API Google Maps">
+      </div>
+      
+      <div class="card card-danger">
+        <div class="card-header">Zone de Danger</div>
+        <button class="btn-danger">Réinitialiser les préférences</button>
+      </div>
+    </div>
+
+    <!-- CLIENT LOGIC & MOCKS -->
+    <script>
+      /**
+       * MOCK GOOGLE.SCRIPT.RUN for Browser Testing
+       */
+      const mockData = {
+          fileName: "TEST_MOCK_SHEET.xlsx",
+          templates: [
+              {id: "tpl1", name: "Modèle Facture"},
+              {id: "tpl2", name: "Invitation Event"},
+              {id: "tpl3", name: "Relance Client"}
+          ],
+          headers: ["Nom", "Prénom", "Adresse", "Ville", "CodePostal", "Email"],
+          stats: { totalDocs: 1250, totalBatches: 42, lastRun: new Date().toISOString() },
+          logs: [
+              { timestamp: new Date().toISOString(), action: "BATCH_COMPLETE", details: "Traitement de 50 items terminé." },
+              { timestamp: new Date().toISOString(), action: "START", details: "Lancement processus DL" }
+          ]
+      };
+
+      const google = {
+          script: {
+              run: {
+                  withSuccessHandler: function(callback) {
+                      return {
+                          getInitData: () => setTimeout(() => callback(mockData), 500),
+                          getDashboardData: () => setTimeout(() => callback(mockData), 500),
+                          runBatch: (config, cont) => {
+                              setTimeout(() => {
+                                  // Simulate progress
+                                  if(!cont) {
+                                      callback({ status: 'PARTIAL', processed: 50, total: 150 });
+                                  } else {
+                                      callback({ status: 'COMPLETE', processed: 150, total: 150, url: '#' });
+                                  }
+                              }, 1500);
+                          },
+                          withFailureHandler: function(failCallback) {
+                              return this; // Chainable mock
+                          }
+                      };
+                  },
+                  withFailureHandler: function() { return this; }
+              }
+          }
+      };
+
+      /**
+       * CLIENT SIDE LOGIC
+       */
+      let AppData = {};
+
+      window.onload = function() {
+        google.script.run.withSuccessHandler(initUI).getInitData();
+      };
+
+      function initUI(data) {
+        AppData = data;
+        document.getElementById('fileName').innerText = data.fileName || "Document Inconnu";
+        
+        // Templates
+        const tSelect = document.getElementById('templateSelect');
+        tSelect.innerHTML = '';
+        if (data.templates && data.templates.length) {
+          data.templates.forEach(t => {
+             let opt = document.createElement('option');
+             opt.value = t.id; opt.text = t.name;
+             tSelect.add(opt);
+          });
+        } else {
+           tSelect.innerHTML = '<option>Aucun modèle récent trouvé</option>';
+        }
+
+        // Fields (Headers) for Drag & Drop
+        initFields(data.headers);
+        
+        // TEST ONLY: Auto-load dashboard for testing visuals
+        loadDashboard(); 
+      }
+      
+      function initFields(headers) {
+         const container = document.getElementById('fieldsContainer');
+         container.innerHTML = '';
+         if (headers && headers.length) {
+            headers.forEach(h => {
+               let pill = document.createElement('span');
+               pill.className = 'pill';
+               pill.draggable = true;
+               pill.innerText = h;
+               pill.ondragstart = (e) => {
+                 e.dataTransfer.setData("text/plain", `{{${h}}}`);
+               };
+               container.appendChild(pill);
+            });
+         } else {
+            container.innerHTML = '<span style="font-size:11px; color:gray;">Aucun header détecté (Mode Docs ?)</span>';
+         }
+      }
+
+      // Drag & Drop Zone Logic
+      const dropZone = document.getElementById('dropZone');
+      dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); };
+      dropZone.ondragleave = () => dropZone.classList.remove('drag-over');
+      dropZone.ondrop = (e) => {
+         e.preventDefault();
+         dropZone.classList.remove('drag-over');
+         const text = e.dataTransfer.getData("text/plain");
+         // Simulation d'insertion (faudrait l'insérer dans le Doc actif via Apps Script)
+         alert(`Champ "${text}" prêt à être inséré ! (Fonctionnalité complète a venir)`);
+      };
+
+      // Tabs Logic
+      function switchTab(tabId) {
+        // Nav items
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.querySelector(`.nav-item[onclick="switchTab('${tabId}')"]`).classList.add('active');
+        
+        // Content
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+      }
+
+
+      // --- BATCH PROCESS LOGIC (Evo #12) ---
+      
+      let isProcessing = false;
+
+      function startProcess() {
+        if(isProcessing) return;
+        
+        const templateId = document.getElementById('templateSelect').value;
+        const format = document.getElementById('formatSelect').value;
+        
+        // Validation
+        if(!templateId || templateId.startsWith('Chargement')) {
+           alert("Veuillez sélectionner un modèle."); return;
+        }
+
+        // UI Reset
+        isProcessing = true;
+        document.getElementById('btnStart').disabled = true;
+        document.getElementById('statusArea').classList.remove('hidden');
+        updateStatus("Démarrage du traitement...", 0);
+        
+        const config = {
+           templateId: templateId,
+           format: format
+           // TODO: Add other options (filters, etc)
+        };
+        
+        runBatchLoop(config, false);
+      }
+      
+      function runBatchLoop(config, continueIfExists) {
+         google.script.run
+            .withSuccessHandler(result => {
+               if (result.status === 'COMPLETE') {
+                  updateStatus(`✅ Terminé ! ${result.processed}/${result.total} traités.`, 100);
+                  showSuccess(result.url);
+                  isProcessing = false;
+                  document.getElementById('btnStart').disabled = false;
+               } else {
+                  // PARTIAL
+                  const pct = Math.round((result.processed / result.total) * 100);
+                  updateStatus(`Progression : ${result.processed}/${result.total}`, pct);
+                  
+                  // Continue loop
+                  runBatchLoop(config, true);
+               }
+            })
+            .withFailureHandler(err => {
+               updateStatus("❌ Erreur: " + err.message, 0);
+               isProcessing = false;
+               document.getElementById('btnStart').disabled = false;
+               
+               // Show Resume button
+               if(confirm("Une erreur est survenue. Voulez-vous reprendre là où ça s'est arrêté ?")) {
+                  runBatchLoop(config, true);
+               }
+            })
+            .runBatch(config, continueIfExists);
+      }
+      
+      function updateStatus(msg, percent) {
+         document.getElementById('statusText').innerText = msg;
+         document.getElementById('progressBarFill').style.width = percent + '%';
+      }
+      
+      function showSuccess(url) {
+         const div = document.createElement('div');
+         div.className = 'mt-10';
+         div.innerHTML = `<a href="${url}" target="_blank" class="btn-primary btn-success">📂 Ouvrir le Résultat</a>`;
+         document.getElementById('statusArea').appendChild(div);
+      }
+      
+      function refreshPreview() {
+         const ph = document.getElementById('previewPlaceholder');
+         ph.innerHTML = '<div class="preview-spinner"></div>';
+         setTimeout(() => {
+            ph.innerHTML = '<div class="preview-content">M. Jean Dupont<br>12 Rue de la Paix<br>75000 Paris</div>';
+         }, 1000);
+      }
+    </script>
+    <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+  </body>
+</html>
